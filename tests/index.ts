@@ -327,6 +327,18 @@ describe('fs-fixture', () => {
 		await fixture.rm();
 	});
 
+	test('readJson ignores a UTF-8 byte order mark', async () => {
+		const fixture = await createFixture({
+			'bom.json': '\uFEFF{"name":"test"}',
+			'bom-buffer.json': Buffer.from('\uFEFF{"name":"test"}'),
+		});
+
+		expect(await fixture.readJson('bom.json')).toStrictEqual({ name: 'test' });
+		expect(await fixture.readJson('bom-buffer.json')).toStrictEqual({ name: 'test' });
+
+		await fixture.rm();
+	});
+
 	test('explicit resource management', async () => {
 		let fixture: FsFixture;
 

@@ -254,6 +254,7 @@ export class FsFixture {
 
 	/**
 	 * Read and parse a JSON file from the fixture directory.
+	 * A leading UTF-8 byte order mark is ignored.
 	 *
 	 * @param filePath - The JSON file path within the fixture to read
 	 * @returns Promise resolving to the parsed JSON content
@@ -266,7 +267,8 @@ export class FsFixture {
 	 */
 	readJson = async <T = unknown>(filePath: string): Promise<T> => {
 		const content = await this.readFile(filePath, 'utf8');
-		return JSON.parse(content) as T;
+		// JSON.parse() rejects a UTF-8 byte order mark, which some editors and tools prepend
+		return JSON.parse(content.replace(/^\uFEFF/, '')) as T;
 	};
 
 	/**
