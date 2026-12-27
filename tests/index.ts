@@ -214,6 +214,22 @@ describe('fs-fixture', () => {
 		expect(await fixture.exists()).toBe(false);
 	});
 
+	test('keeps relative symlinks in a directory template relative', async () => {
+		await using template = await createFixture({
+			'sub/x.txt': 'original',
+			'link.txt': ({ symlink }) => symlink('./sub/x.txt'),
+		});
+		await using copy = await createFixture(template.path);
+
+		// fs.cp() resolves relative symlink targets against the source by default,
+		// which would point the copy's link back into the template
+		expect(path.isAbsolute(await fs.readlink(copy.getPath('link.txt')))).toBe(false);
+
+		await copy.writeFile('link.txt', 'modified in copy');
+		expect(await copy.readFile('sub/x.txt', 'utf8')).toBe('modified in copy');
+		expect(await template.readFile('sub/x.txt', 'utf8')).toBe('original');
+	});
+
 	describe('templateFilter', () => {
 		test('is not called for the template root', async () => {
 			const calls: string[] = [];

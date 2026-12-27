@@ -158,6 +158,9 @@ const initializeFixture = async (
 		}
 		await fixture.fs.cp(source, fixture.path, {
 			recursive: true,
+			// By default fs.cp() resolves a relative symlink target against the source, so the copy
+			// would link back into the template. Keep the target as written instead
+			verbatimSymlinks: true,
 			// fs.cp() passes the template root to the filter first, and rejecting it copies nothing.
 			// Node 18 on Windows passes \\?\ namespaced paths, so compare namespaced paths
 			filter: templateFilter && (
