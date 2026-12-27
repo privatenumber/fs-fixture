@@ -54,7 +54,7 @@ export type FsPromises = {
 	cp?(
 		source: string,
 		destination: string,
-		options?: Pick<CopyOptions, 'filter' | 'recursive'>,
+		options?: Pick<CopyOptions, 'filter' | 'recursive' | 'verbatimSymlinks'>,
 	): Promise<void>;
 	mkdtemp?(prefix: string): Promise<string>;
 };
